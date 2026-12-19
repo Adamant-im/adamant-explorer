@@ -6,7 +6,7 @@ import prettierConfig from 'eslint-config-prettier';
 
 export default [
   {
-    ignores: ['public/', 'logs/', 'pids/', 'node_modules/'],
+    ignores: ['public/', 'logs/', 'pids/', 'node_modules/', '.ai-ignored/', '.ai-tasks/'],
   },
   js.configs.recommended,
   {
