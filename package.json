@@ -1,6 +1,6 @@
 {
   "name": "adamant-explorer",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "ADAMANT blockchain explorer: blocks, transactions, accounts, delegates, and network state",
   "keywords": [
     "adm",
@@ -54,46 +54,46 @@
     "benchmark": "node benchmark"
   },
   "dependencies": {
-    "@tabler/icons-vue": "^3.46.0",
-    "adamant-api": "^3.1.0",
+    "@tabler/icons-vue": "^3.57.0",
+    "adamant-api": "^3.2.0",
     "async": "^3.2.6",
-    "axios": "^1.19.0",
-    "commander": "^15.0.0",
-    "compression": "^1.8.1",
-    "express": "^5.2.1",
+    "axios": "^1.22.0",
+    "commander": "^15.1.0",
+    "compression": "^1.8.2",
+    "express": "^5.3.0",
     "jsonminify": "^0.4.2",
-    "moment": "^2.30.1",
-    "morgan": "^1.11.0",
-    "redis": "^6.2.0",
-    "socket.io": "^4.8.3"
+    "moment": "^2.31.0",
+    "morgan": "^1.12.1",
+    "redis": "^6.4.0",
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@vitejs/plugin-vue": "^6.0.8",
+    "@vitejs/plugin-vue": "^6.1.1",
     "@vue/devtools-api": "^8.2.1",
     "benchmark": "^2.1.4",
-    "chai": "^6.2.2",
-    "eslint": "^10.8.0",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-mocha": "^12.0.1",
-    "eslint-plugin-vue": "^10.10.0",
-    "globals": "^17.8.0",
+    "chai": "^6.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-mocha": "^12.0.2",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
     "graphology": "^0.26.0",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^1.5.3",
-    "mocha": "^11.7.6",
-    "pinia": "^4.0.2",
-    "prettier": "^3.9.6",
+    "mocha": "^11.8.0",
+    "pinia": "^4.1.0",
+    "prettier": "^3.10.2",
     "qr-code-with-logo": "^1.1.0",
     "sigma": "^3.0.3",
-    "socket.io-client": "^4.8.3",
-    "supertest": "^7.2.2",
-    "vite": "^8.2.0",
-    "vue": "^3.5.40",
-    "vue-router": "^5.2.0"
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.3.2",
+    "vite": "^8.4.2",
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.1"
   },
   "overrides": {
     "diff": "^8.0.3",
-    "serialize-javascript": "^7.0.7"
+    "serialize-javascript": "^7.1.5"
   }
 }

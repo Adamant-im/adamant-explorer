@@ -359,8 +359,7 @@ function amount(value) {
         <span class="small-title">Node versions</span>
         <div class="distribution-list">
           <div v-for="(version, index) in counter.versions" :key="version">
-            <span>{{ version }}</span
-            ><strong>{{ counter.versionCounter[index] || 0 }}</strong>
+            <span>{{ version }}</span><strong>{{ counter.versionCounter[index] || 0 }}</strong>
           </div>
         </div>
         <small>{{ counter.versionCounter[3] || 0 }} on other versions</small>

@@ -48,6 +48,8 @@ npm install
 npm run build
 ```
 
+On npm 12 and later, the repository `.npmrc` delays newly published package versions for 7 days before install. Older npm versions ignore that setting and install the versions recorded in the lockfile.
+
 ### Configuration
 
 The explorer uses `config.jsonc` when present, and `config.default.jsonc` otherwise:

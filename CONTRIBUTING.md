@@ -23,6 +23,8 @@ git switch dev
 npm install
 ```
 
+The repository [`.npmrc`](./.npmrc) sets `min-release-age=7`, so npm 12 and later install only package versions that have been public for at least 7 days. Older npm versions ignore that setting. Prefer `npm ci --ignore-scripts` when reviewing lockfile changes, then rebuild native addons only after inspecting the packages that need a build step.
+
 Copy and adjust the runtime configuration:
 
 ```sh

@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('crypto');
 const {
   ADAMANT_ADDRESS_PATTERN,
   MAX_UINT64,
@@ -56,6 +57,37 @@ function normalizeAdamantAddress(value) {
  */
 function isPublicKey(value) {
   return typeof value === 'string' && PUBLIC_KEY_PATTERN.test(value);
+}
+
+/**
+ * Derive the canonical ADAMANT address bound to a public key.
+ *
+ * Addresses are the first 8 bytes of SHA-256(publicKey), interpreted as a
+ * little-endian unsigned 64-bit integer and prefixed with `U`.
+ * @param {*} publicKey Candidate 32-byte hexadecimal public key
+ * @returns {string|null} Canonical address, or `null` when the key is malformed
+ */
+function addressFromPublicKey(publicKey) {
+  if (!isPublicKey(publicKey)) {
+    return null;
+  }
+
+  const hash = crypto.createHash('sha256').update(Buffer.from(publicKey, 'hex')).digest();
+  return `U${hash.readBigUInt64LE(0)}`;
+}
+
+/**
+ * Check whether a node-supplied public key derives the requested address.
+ * @param {*} publicKey Candidate public key from a successful account response
+ * @param {*} address Requested ADAMANT address
+ * @returns {boolean} Whether the key is well-formed and bound to the address
+ */
+function publicKeyMatchesAddress(publicKey, address) {
+  if (!isAdamantAddress(address)) {
+    return false;
+  }
+
+  return addressFromPublicKey(publicKey) === normalizeAdamantAddress(address);
 }
 
 /**
@@ -150,11 +182,13 @@ function validateQueryKeys(query, allowedKeys) {
 
 module.exports = {
   ValidationError,
+  addressFromPublicKey,
   isAdamantAddress,
   isDelegateSearch,
   isPublicKey,
   isUnsignedIdentifier,
   normalizeAdamantAddress,
   parseIntegerParameter,
+  publicKeyMatchesAddress,
   validateQueryKeys,
 };
