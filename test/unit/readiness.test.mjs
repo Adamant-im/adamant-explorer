@@ -117,9 +117,13 @@ describe('ADAMANT API readiness', function () {
   it('drops a disconnected waiter and continues a live request after recovery', async function () {
     const createMiddleware = require('../../api/lib/adamant/middleware/readiness.js');
     const ready = deferred();
+    let waitCalls = 0;
     const middleware = createMiddleware({
       isReady: () => false,
-      waitForReady: () => ready.promise,
+      waitForReady: () => {
+        waitCalls++;
+        return ready.promise;
+      },
     });
     const abandoned = createHttpExchange('/api/getBlock?height=1');
     const live = createHttpExchange('/api/getBlock?height=2');
@@ -134,6 +138,7 @@ describe('ADAMANT API readiness', function () {
     });
 
     await nextTick();
+    expect(waitCalls).to.equal(1);
     abandoned.req.destroyed = true;
     abandoned.req.emit('close');
     await abandonedResult;
@@ -144,6 +149,7 @@ describe('ADAMANT API readiness', function () {
     ready.resolve();
     await liveResult;
 
+    expect(waitCalls).to.equal(1);
     expect(abandonedCalls).to.deep.equal([]);
     expect(liveCalls).to.deep.equal([undefined]);
   });
