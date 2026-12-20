@@ -31,23 +31,32 @@ const readyPromise = new Promise((resolve) => {
 });
 
 /**
- * Wait until the SDK finishes its startup health check.
+ * Wait until the SDK selects a usable ADAMANT node.
  *
- * The SDK fires `onReady` after the first health-check pass, even when no
- * node is usable, so callers can start their own retry loops without racing
- * the initial node selection.
- * @returns {Promise<void>} Resolves after the first SDK health check completes
+ * `adamant-api` 3.2.0 fires `onReady` only after a loaded, synchronized node
+ * that satisfies `minVersion` is selected. If startup finds no such node,
+ * this promise stays pending until a later health check succeeds.
+ * @returns {Promise<void>} Resolves after a usable node is selected
  */
-api.waitForReady = function waitForReady() {
-  return readyPromise;
-};
+Object.defineProperty(api, 'waitForReady', {
+  configurable: true,
+  value: function waitForReady() {
+    return readyPromise;
+  },
+});
 
 /**
- * Check whether the first SDK health-check pass has completed.
- * @returns {boolean} `true` once startup node initialization has finished
+ * Check whether the SDK has selected a usable ADAMANT node.
+ *
+ * The SDK exposes `isReady` as a boolean getter, so Explorer installs its own
+ * function through `defineProperty` instead of assignment.
+ * @returns {boolean} `true` once startup node selection has succeeded
  */
-api.isReady = function apiIsReady() {
-  return isReady;
-};
+Object.defineProperty(api, 'isReady', {
+  configurable: true,
+  value: function apiIsReady() {
+    return isReady;
+  },
+});
 
 module.exports = api;

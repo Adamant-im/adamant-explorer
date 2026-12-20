@@ -14,8 +14,7 @@ const exactAmount = computed(() => formatExactCurrency(props.amount, network.cur
 
 <template>
   <span v-tooltip="`${exactAmount} ${network.currency.symbol}`" class="home-amount">
-    <strong>{{ parts.integer }}</strong
-    ><span v-if="parts.fraction">.{{ parts.fraction }}</span>
+    <strong>{{ parts.integer }}</strong><span v-if="parts.fraction">.{{ parts.fraction }}</span>
     <small>{{ network.currency.symbol }}</small>
   </span>
 </template>

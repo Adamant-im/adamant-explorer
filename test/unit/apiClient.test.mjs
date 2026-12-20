@@ -23,6 +23,10 @@ describe('ADAMANT API client configuration', function () {
         options = clientOptions;
       }
 
+      get isReady() {
+        return false;
+      }
+
       onReady(callback) {
         this.readyCallback = callback;
       }
@@ -39,7 +43,7 @@ describe('ADAMANT API client configuration', function () {
       };
       require.cache[loggerPath] = { exports: sharedLogger };
 
-      require(apiPath);
+      const api = require(apiPath);
 
       expect(options).to.deep.include({
         nodes: ['https://node.example'],
@@ -47,6 +51,9 @@ describe('ADAMANT API client configuration', function () {
         logLevel: 'debug',
       });
       expect(options.logger).to.equal(sharedLogger);
+      expect(api.isReady).to.be.a('function');
+      expect(api.waitForReady).to.be.a('function');
+      expect(api.isReady()).to.equal(false);
     } finally {
       for (const [modulePath, originalModule] of originalModules) {
         if (originalModule) {
