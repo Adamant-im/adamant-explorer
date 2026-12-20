@@ -33,6 +33,7 @@ module.exports = function (app, io) {
     let initialized = false;
     let initializationRetryAttempt = 0;
     let initializationRetryTimer = null;
+    let readinessWait = null;
 
     ns.on('connection', (socket) => {
       handleConnection(socket).catch((error) => {
@@ -79,10 +80,14 @@ module.exports = function (app, io) {
           message: 'Waiting for ADAMANT node health check',
         });
         logger.debug(`${name} Client waiting for ADAMANT API readiness`);
+        waitForNamespaceReadiness();
+        return;
       }
 
-      await adamantApi.waitForReady();
+      await startReadyConnection(socket);
+    };
 
+    const startReadyConnection = async function (socket) {
       if (!ns.sockets.has(socket.id)) {
         logger.debug(`${name} Client disconnected before ADAMANT API became ready`);
         return;
@@ -118,6 +123,58 @@ module.exports = function (app, io) {
         object.onConnect(socket);
         logger.debug(`${name} Client connected; clients=${clients()}`);
       }
+    };
+
+    /**
+     * Keep one readiness waiter per namespace while startup is pending.
+     *
+     * Disconnected sockets are not retained by per-client waits. After the SDK
+     * becomes ready, only clients still present in the namespace continue.
+     */
+    const waitForNamespaceReadiness = function () {
+      if (readinessWait) {
+        return;
+      }
+
+      readinessWait = Promise.resolve()
+        .then(() => adamantApi.waitForReady())
+        .then(async () => {
+          readinessWait = null;
+
+          const pendingSockets = [...ns.sockets.values()];
+
+          if (pendingSockets.length === 0) {
+            logger.debug(`${name} All clients disconnected before ADAMANT API became ready`);
+            return;
+          }
+
+          await startReadyConnection(pendingSockets[0]);
+
+          if (!initialized) {
+            return;
+          }
+
+          for (const pendingSocket of pendingSockets.slice(1)) {
+            if (!ns.sockets.has(pendingSocket.id)) {
+              continue;
+            }
+
+            try {
+              object.onConnect(pendingSocket);
+              logger.debug(`${name} Client connected; clients=${clients()}`);
+            } catch (error) {
+              logger.warn(
+                `${name} Client initialization failed; connection remains available for retry: ${error}`,
+              );
+            }
+          }
+        })
+        .catch((error) => {
+          readinessWait = null;
+          logger.warn(
+            `${name} Client initialization failed; connection remains available for retry: ${error}`,
+          );
+        });
     };
 
     /**

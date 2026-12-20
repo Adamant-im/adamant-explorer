@@ -39,6 +39,24 @@ describe('API input validation', function () {
     expect(validation.isUnsignedIdentifier('01')).to.equal(false);
   });
 
+  it('binds a public key to the ADAMANT address it derives', function () {
+    const publicKey = '1a4aad648c98378b3de9f83c8baa4f1fff9dd04570d61a34091973384caf13c5';
+    const address = 'U4816549877209155316';
+
+    expect(validation.addressFromPublicKey(publicKey)).to.equal(address);
+    expect(validation.addressFromPublicKey(publicKey.toUpperCase())).to.equal(address);
+    expect(validation.publicKeyMatchesAddress(publicKey, address)).to.equal(true);
+    expect(validation.publicKeyMatchesAddress(publicKey, `u${address.slice(1)}`)).to.equal(true);
+    expect(
+      validation.publicKeyMatchesAddress(
+        'db1a491c28d05f8d84ced6a4484a88ed7973d304910c0d327846ee6aedd3b2d0',
+        address,
+      ),
+    ).to.equal(false);
+    expect(validation.addressFromPublicKey('not-a-public-key')).to.equal(null);
+    expect(validation.publicKeyMatchesAddress(publicKey, 'invalid')).to.equal(false);
+  });
+
   it('rejects coercible, duplicate, and out-of-range integer values', function () {
     for (const value of ['12junk', '1e2', '-1', ['12'], { value: '12' }]) {
       expect(() =>

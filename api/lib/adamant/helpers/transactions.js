@@ -4,7 +4,12 @@ const knowledge = require('../../../../utils/knownAddresses');
 const { TRANSACTION_PAGE_MAX_LIMIT, TRANSACTION_PAGE_MAX_OFFSET } = require('../constants.mjs');
 const { SERVICE_TYPES } = require('../transactionTypes');
 const { concatenateTransactions, sortTransactions } = require('./transactionList');
-const { ValidationError, normalizeAdamantAddress, parseIntegerParameter } = require('./validation');
+const {
+  ValidationError,
+  normalizeAdamantAddress,
+  parseIntegerParameter,
+  publicKeyMatchesAddress,
+} = require('./validation');
 
 const TRANSACTION_DIRECTIONS = new Set(['sent', 'received', 'others']);
 
@@ -23,10 +28,16 @@ async function processTransaction(transaction) {
 
   // Preserve the public enrichment fields for every plain transfer. The
   // request adapters coalesce and cache immutable delegate/public-key results.
+  // Self-transfers reuse the node-supplied sender key only after the same
+  // address-binding check used by recipient lookups.
   const recipientPublicKeyRequest =
     transaction.recipientId && transaction.type === 0
       ? transaction.recipientId === transaction.senderId
-        ? Promise.resolve(transaction.senderPublicKey || null)
+        ? Promise.resolve(
+            publicKeyMatchesAddress(transaction.senderPublicKey, transaction.recipientId)
+              ? transaction.senderPublicKey
+              : null,
+          )
         : accounts.getPublicKey(transaction.recipientId)
       : Promise.resolve(null);
 

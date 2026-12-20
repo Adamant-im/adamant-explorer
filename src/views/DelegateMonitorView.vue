@@ -179,20 +179,16 @@ const standbyColumns = [
       </div>
       <div v-if="statusTotals" class="status-band">
         <div class="green">
-          <strong>{{ statusTotals.forging }}</strong
-          ><span>Forging</span>
+          <strong>{{ statusTotals.forging }}</strong><span>Forging</span>
         </div>
         <div class="orange">
-          <strong>{{ statusTotals.missedBlock }}</strong
-          ><span>Recent misses</span>
+          <strong>{{ statusTotals.missedBlock }}</strong><span>Recent misses</span>
         </div>
         <div class="red">
-          <strong>{{ statusTotals.notForging }}</strong
-          ><span>Not forging</span>
+          <strong>{{ statusTotals.notForging }}</strong><span>Not forging</span>
         </div>
         <div class="grey">
-          <strong>{{ statusTotals.awaitingSlot }}</strong
-          ><span>Awaiting slot</span>
+          <strong>{{ statusTotals.awaitingSlot }}</strong><span>Awaiting slot</span>
         </div>
       </div>
       <div class="forger-queue">

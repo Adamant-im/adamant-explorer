@@ -1,4 +1,5 @@
 const api = require('./api');
+const { publicKeyMatchesAddress } = require('../helpers/validation');
 
 /** Public keys are immutable, so successful address lookups can be reused. */
 const publicKeyCache = new Map();
@@ -97,14 +98,27 @@ async function getOutgoingTxsCnt(address) {
 }
 
 /**
+ * Accept a node-supplied public key only when it derives the requested address.
+ * @param {string} address Requested ADAMANT address
+ * @param {*} publicKey Candidate public key from a successful account response
+ * @returns {string|null} Verified public key, or `null` when it cannot be trusted
+ */
+function verifiedPublicKey(address, publicKey) {
+  return publicKeyMatchesAddress(publicKey, address) ? publicKey : null;
+}
+
+/**
  * Get the public key of an address.
  *
  * Uses the normalized account endpoint instead of the SDK convenience
  * helper. The helper logs expected "account not found" responses as
  * warnings, which would otherwise flood explorer logs for an
  * uninitialized recipient. Concurrent lookups share one promise.
+ * A successful node key is accepted only after a local address-binding
+ * check. Malformed, mismatched, and missing keys use the same unavailable
+ * result and short cache TTL so a later lookup can recover.
  * @param {string} address ADAMANT address
- * @returns {Promise<string|null>} Public key or `null` when unavailable
+ * @returns {Promise<string|null>} Verified public key or `null` when unavailable
  */
 async function getPublicKey(address) {
   if (!address) {
@@ -121,9 +135,12 @@ async function getPublicKey(address) {
 
   entry.promise = api
     .getAccountInfo({ address })
-    .then((response) => (response.success ? response.account?.publicKey || null : null))
+    .then((response) =>
+      response.success ? verifiedPublicKey(address, response.account?.publicKey) : null,
+    )
     .catch(() => null)
     .then((publicKey) => {
+      // Long-lived cache entries are reserved for keys that passed the binding check.
       entry.expiresAt = publicKey ? Infinity : Date.now() + MISSING_PUBLIC_KEY_TTL_MS;
       return publicKey;
     });

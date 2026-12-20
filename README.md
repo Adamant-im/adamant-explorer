@@ -48,6 +48,8 @@ npm install
 npm run build
 ```
 
+On npm 12 and later, the repository `.npmrc` delays newly resolved package versions for 7 days. Versions already recorded in the lockfile are installed as pinned. Older npm versions ignore that setting and install the versions recorded in the lockfile.
+
 ### Configuration
 
 The explorer uses `config.jsonc` when present, and `config.default.jsonc` otherwise:
